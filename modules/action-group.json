@@ -1,0 +1,94 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "languageVersion": "2.0",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.41.2.15936",
+      "templateHash": "885465889810536906"
+    }
+  },
+  "definitions": {
+    "EmailReceiver": {
+      "type": "object",
+      "properties": {
+        "emailAddress": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "useCommonAlertSchema": {
+          "type": "bool"
+        }
+      }
+    }
+  },
+  "parameters": {
+    "name": {
+      "type": "string",
+      "metadata": {
+        "description": "Name of the Azure Monitor action group."
+      }
+    },
+    "shortName": {
+      "type": "string",
+      "maxLength": 12,
+      "metadata": {
+        "description": "Short name shown in notifications. Maximum 12 characters."
+      }
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "global",
+      "metadata": {
+        "description": "Azure location for the action group resource."
+      }
+    },
+    "enabled": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Whether the action group is enabled."
+      }
+    },
+    "emailReceivers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/EmailReceiver"
+      },
+      "defaultValue": [],
+      "metadata": {
+        "description": "Email receivers attached to the action group."
+      }
+    },
+    "tags": {
+      "type": "object",
+      "defaultValue": {},
+      "metadata": {
+        "description": "Tags applied to the action group."
+      }
+    }
+  },
+  "resources": {
+    "actionGroup": {
+      "type": "Microsoft.Insights/actionGroups",
+      "apiVersion": "2023-01-01",
+      "name": "[parameters('name')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "emailReceivers": "[parameters('emailReceivers')]",
+        "enabled": "[parameters('enabled')]",
+        "groupShortName": "[parameters('shortName')]"
+      }
+    }
+  },
+  "outputs": {
+    "actionGroupId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Insights/actionGroups', parameters('name'))]"
+    }
+  }
+}

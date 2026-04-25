@@ -1,0 +1,199 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.41.2.15936",
+      "templateHash": "4054144886336340408"
+    }
+  },
+  "parameters": {
+    "name": {
+      "type": "string",
+      "metadata": {
+        "description": "Name of the metric alert."
+      }
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "global",
+      "metadata": {
+        "description": "Azure location for the metric alert. Use global for most monitor resources."
+      }
+    },
+    "targetResourceId": {
+      "type": "string",
+      "metadata": {
+        "description": "Target resource ID monitored by the alert."
+      }
+    },
+    "targetResourceType": {
+      "type": "string",
+      "metadata": {
+        "description": "Target resource type for the alert."
+      }
+    },
+    "targetResourceRegion": {
+      "type": "string",
+      "metadata": {
+        "description": "Target resource region for the alert."
+      }
+    },
+    "metricNamespace": {
+      "type": "string",
+      "metadata": {
+        "description": "Metric namespace evaluated by the alert."
+      }
+    },
+    "metricName": {
+      "type": "string",
+      "metadata": {
+        "description": "Metric name evaluated by the alert."
+      }
+    },
+    "criterionName": {
+      "type": "string",
+      "defaultValue": "thresholdCheck",
+      "metadata": {
+        "description": "Name assigned to the alert criterion."
+      }
+    },
+    "operator": {
+      "type": "string",
+      "defaultValue": "GreaterThan",
+      "allowedValues": [
+        "Equals",
+        "GreaterThan",
+        "GreaterThanOrEqual",
+        "LessThan",
+        "LessThanOrEqual"
+      ],
+      "metadata": {
+        "description": "Comparison operator for the threshold check."
+      }
+    },
+    "timeAggregation": {
+      "type": "string",
+      "defaultValue": "Average",
+      "allowedValues": [
+        "Average",
+        "Count",
+        "Maximum",
+        "Minimum",
+        "Total"
+      ],
+      "metadata": {
+        "description": "Aggregation applied over the metric window."
+      }
+    },
+    "threshold": {
+      "type": "int",
+      "metadata": {
+        "description": "Numeric threshold that triggers the alert."
+      }
+    },
+    "evaluationFrequency": {
+      "type": "string",
+      "defaultValue": "PT5M",
+      "metadata": {
+        "description": "How often the alert is evaluated."
+      }
+    },
+    "windowSize": {
+      "type": "string",
+      "defaultValue": "PT15M",
+      "metadata": {
+        "description": "Window size used for evaluation."
+      }
+    },
+    "severity": {
+      "type": "int",
+      "defaultValue": 2,
+      "minValue": 0,
+      "maxValue": 4,
+      "metadata": {
+        "description": "Alert severity from 0 to 4."
+      }
+    },
+    "actionGroupId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Optional action group resource ID. Leave blank to deploy the alert without an action group."
+      }
+    },
+    "enabled": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Whether the alert is enabled."
+      }
+    },
+    "autoMitigate": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Whether Azure Monitor should auto-resolve the alert when the signal recovers."
+      }
+    },
+    "alertDescription": {
+      "type": "string",
+      "defaultValue": "Metric alert deployed from the reusable Bicep module library.",
+      "metadata": {
+        "description": "Friendly description included with the alert."
+      }
+    },
+    "tags": {
+      "type": "object",
+      "defaultValue": {},
+      "metadata": {
+        "description": "Tags applied to the metric alert."
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Insights/metricAlerts",
+      "apiVersion": "2018-03-01",
+      "name": "[parameters('name')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "actions": "[if(not(empty(parameters('actionGroupId'))), createArray(createObject('actionGroupId', parameters('actionGroupId'))), createArray())]",
+        "autoMitigate": "[parameters('autoMitigate')]",
+        "criteria": {
+          "odata.type": "Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria",
+          "allOf": [
+            {
+              "criterionType": "StaticThresholdCriterion",
+              "metricName": "[parameters('metricName')]",
+              "metricNamespace": "[parameters('metricNamespace')]",
+              "name": "[parameters('criterionName')]",
+              "operator": "[parameters('operator')]",
+              "skipMetricValidation": true,
+              "threshold": "[parameters('threshold')]",
+              "timeAggregation": "[parameters('timeAggregation')]"
+            }
+          ]
+        },
+        "description": "[parameters('alertDescription')]",
+        "enabled": "[parameters('enabled')]",
+        "evaluationFrequency": "[parameters('evaluationFrequency')]",
+        "scopes": [
+          "[parameters('targetResourceId')]"
+        ],
+        "severity": "[parameters('severity')]",
+        "targetResourceRegion": "[parameters('targetResourceRegion')]",
+        "targetResourceType": "[parameters('targetResourceType')]",
+        "windowSize": "[parameters('windowSize')]"
+      }
+    }
+  ],
+  "outputs": {
+    "metricAlertId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Insights/metricAlerts', parameters('name'))]"
+    }
+  }
+}
