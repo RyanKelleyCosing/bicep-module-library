@@ -12,10 +12,28 @@ permissions:
 
 jobs:
   validate:
+    name: Validate Bicep Modules
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: azure/setup-bicep@v2
-      - name: Validate modules and example
+
+      - name: Install Pester
+        shell: pwsh
+        run: Install-Module Pester -Force -Scope CurrentUser -MinimumVersion 5.6.0
+
+      - name: Validate modules and example bicepparam files
         shell: pwsh
         run: ./tests/validate-modules.ps1
+
+      - name: Run Pester tests with coverage
+        shell: pwsh
+        run: |
+          $config = New-PesterConfiguration
+          $config.Run.Path = './tests'
+          $config.Run.PassThru = $true
+          $config.CodeCoverage.Enabled = $true
+          $config.CodeCoverage.Path = './modules/*.bicep'
+          $config.Output.Verbosity = 'Detailed'
+          $result = Invoke-Pester -Configuration $config
+          if ($result.FailedCount -gt 0) { exit 1 }

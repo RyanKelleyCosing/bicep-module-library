@@ -55,6 +55,13 @@ $bicepFiles = @(
     'examples/monitoring-stack/main.bicep'
 )
 
+$bicepParamFiles = @(
+    'tests/monitoring-stack.bicepparam'
+    'examples/action-group.bicepparam'
+    'examples/log-analytics-workspace.bicepparam'
+    'examples/metric-alert.bicepparam'
+)
+
 Push-Location $repoRoot
 try {
     Initialize-BicepTool
@@ -64,8 +71,10 @@ try {
         Write-Host "Validated $file"
     }
 
-    Invoke-BicepBuildParams -FilePath 'tests/monitoring-stack.bicepparam'
-    Write-Host 'Validated tests/monitoring-stack.bicepparam'
+    foreach ($paramFile in $bicepParamFiles) {
+        Invoke-BicepBuildParams -FilePath $paramFile
+        Write-Host "Validated $paramFile"
+    }
 
     $azCommand = Get-Command az -ErrorAction SilentlyContinue
     if ($azCommand -and $env:AZURE_RESOURCE_GROUP) {
